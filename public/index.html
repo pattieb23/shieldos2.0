@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShieldOS – System Protection Suite</title>
+  <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/scan.css">
+</head>
+<body>
+<!-- ══════════════ LOADING SCREEN ══════════════ -->
+<div id="appLoader">
+  <div class="loader-content">
+    <div class="loader-shield">
+      <svg viewBox="0 0 40 40" fill="none">
+        <path d="M20 3L5 10v10c0 8 6 15 15 17 9-2 15-9 15-17V10L20 3z"
+          stroke="#3dffd2" stroke-width="1.5" fill="rgba(61,255,210,0.15)"/>
+        <path d="M13 20l5 5 9-9" stroke="#3dffd2" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="loader-title">ShieldOS</div>
+    <div class="loader-sub" id="loaderSub">Initializing...</div>
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill" id="loaderBarFill"></div>
+    </div>
+  </div>
+</div>
+  <!-- Titlebar -->
+  <div class="titlebar">
+    <span class="titlebar-title">ShieldOS</span>
+    <div class="titlebar-controls">
+      <button onclick="window.shieldOS.minimize()">─</button>
+      <button onclick="window.shieldOS.maximize()">□</button>
+      <button onclick="window.shieldOS.close()" class="close-btn">✕</button>
+    </div>
+  </div>
+
+  <div class="root">
+    <canvas id="particles"></canvas>
+    <div class="blob blob-teal-lg"></div>
+    <div class="blob blob-teal-sm"></div>
+    <div class="blob blob-blue-lg"></div>
+    <div class="blob blob-purple-sm"></div>
+    <div class="blob blob-teal-corner"></div>
+
+    <div class="glass-panel">
+
+      <!-- ══════════════ HOME PAGE ══════════════ -->
+      <div class="page active" id="page-home">
+        <div class="top-bar">
+          <div class="app-logo">
+            <div class="logo-icon">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M10 2L3 5.5V10c0 4 3 7.5 7 8.5 4-1 7-4.5 7-8.5V5.5L10 2z"
+                  stroke="#3dffd2" stroke-width="1.5" fill="rgba(61,255,210,0.15)"/>
+                <path d="M7 10l2 2 4-4" stroke="#3dffd2" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div>
+              <div class="app-name">ShieldOS</div>
+              <div class="app-sub">System Protection Suite</div>
+            </div>
+          </div>
+          <div class="top-right-pills">
+            <div class="pill" onclick="showToast('Antivirus is active and up to date.')">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <path d="M8 1L2 4v4c0 3.5 2.5 6.5 6 7.5 3.5-1 6-4 6-7.5V4L8 1z"
+                  stroke="#3dffd2" stroke-width="1.3" fill="rgba(61,255,210,0.12)"/>
+                <path d="M5.5 8l1.8 1.8 3.2-3.6" stroke="#3dffd2" stroke-width="1.2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="pill-label">Antivirus</span>
+              <div class="pill-dot green"></div>
+            </div>
+            <div class="pill" onclick="goTo('drivers')">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8" r="6" stroke="#ffc255" stroke-width="1.3"
+                  fill="rgba(255,194,85,0.1)"/>
+                <path d="M8 5v3.5M8 11v.4" stroke="#ffc255" stroke-width="1.4"
+                  stroke-linecap="round"/>
+              </svg>
+              <span class="pill-label">Driver Updater</span>
+              <div class="pill-dot amber" id="driverPillDot"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-section">
+          <div class="status-ring" id="statusRing">
+            <div class="status-emoji" id="statusEmoji">🛡️</div>
+            <div class="status-text-big" id="statusText">Protected</div>
+          </div>
+          <div class="status-label" id="statusLabel">
+            Your system is secure &nbsp;·&nbsp; Last scan: 2 hours ago
+          </div>
+          <div class="scan-progress" id="scanProgress">
+            <div class="scan-progress-bar" id="scanProgressBar"></div>
+          </div>
+        </div>
+
+<div class="cards-row">
+  <div class="info-card" onclick="goTo('threats')">
+    <div class="card-title">Threats Found</div>
+    <div class="card-value" id="homeThreatValue">0</div>
+    <div class="card-sub"   id="homeThreatSub">All clear</div>
+    <div class="card-hint">↗ View details</div>
+  </div>
+  <div class="info-card" onclick="goTo('drivers')">
+    <div class="card-title">Drivers</div>
+    <div class="card-value" id="homeDriverCount">—</div>
+    <div class="card-sub"   id="homeDriverSub">Loading...</div>
+    <div class="card-hint">↗ View drivers</div>
+  </div>
+<div class="info-card" onclick="goTo('scans')">
+  <div class="card-title">Last Full Scan</div>
+    <div class="card-value" id="homeScanValue">2h ago</div>
+    <div class="card-sub"   id="homeScanSub">2,841 files checked</div>
+    <div class="card-hint">↗ View history</div>
+  </div>
+</div>
+
+        <div class="action-row">
+<button class="btn-primary" id="scanBtn" onclick="goTo('scan')">
+            <span>Run Scan</span>
+          </button>
+          <button class="btn-secondary" onclick="goTo('drivers')">Update Drivers</button>
+        </div>
+        <div class="toast-bar">
+          <div class="toast-msg" id="toastMsg"></div>
+        </div>
+      </div>
+
+<!-- ══════════════ THREATS PAGE ══════════════ -->
+<div class="page" id="page-threats">
+  <div class="page-header">
+    <button class="back-btn" onclick="goTo('home')">← Back</button>
+    <div>
+      <div class="page-title">Threat Details</div>
+      <div class="page-sub" id="threatsPageSub">All detected threats on your system</div>
+    </div>
+  </div>
+  <div class="page-scroll" id="threatsPageScroll">
+    <!-- filled dynamically -->
+  </div>
+</div>
+
+<!-- ══════════════ THREAT DETAIL MODAL ══════════════ -->
+<div class="modal-overlay" id="threatModal" onclick="closeThreatModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-icon" id="threatModalIcon">⚠️</div>
+      <div>
+        <div class="modal-title" id="threatModalTitle">Threat Name</div>
+        <div class="modal-sub"   id="threatModalSub">Source</div>
+      </div>
+      <button class="modal-close" onclick="closeThreatModal()">✕</button>
+    </div>
+    <div class="modal-body" id="threatModalBody"></div>
+    <div class="modal-footer">
+      <button class="modal-btn secondary" onclick="closeThreatModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+      <!-- ══════════════ DRIVERS PAGE ══════════════ -->
+      <div class="page" id="page-drivers">
+        <div class="page-header">
+          <button class="back-btn" onclick="goTo('home')">← Back</button>
+          <div>
+            <div class="page-title">Driver Manager</div>
+            <div class="page-sub" id="driverPageSub">Scanning your system...</div>
+          </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="driversLoading" class="loading-container">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Reading installed drivers from Windows...</div>
+        </div>
+
+        <!-- Error -->
+        <div id="driversError" style="display:none;" class="empty-state">
+          <div class="empty-state-icon">⚠️</div>
+          <div class="empty-state-text" id="driversErrorMsg">Could not load drivers.</div>
+        </div>
+
+        <!-- Content -->
+        <div class="page-scroll" id="driversContent" style="display:none;">
+          <div id="needsUpdateSection" style="display:none;">
+            <div class="section-label" id="needsUpdateLabel">Needs attention</div>
+            <div id="needsUpdateList"></div>
+          </div>
+          <div id="upToDateSection" style="display:none;">
+            <div class="section-label">Up to date</div>
+            <div id="upToDateList"></div>
+          </div>
+        </div>
+      </div>
+
+<!-- ══════════════ SCANS PAGE ══════════════ -->
+<div class="page" id="page-scans">
+  <div class="page-header">
+    <button class="back-btn" onclick="goTo('home')">← Back</button>
+    <div>
+      <div class="page-title">Scan History</div>
+      <div class="page-sub" id="scansPageSub">Full and quick scans on this device</div>
+    </div>
+  </div>
+  <div class="page-scroll" id="scansPageScroll">
+    <div class="loading-container" id="scansLoading">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Loading scan history...</div>
+    </div>
+  </div>
+</div>
+
+ <!-- ══════════════ SCAN PAGE ══════════════ -->
+<div class="page" id="page-scan">
+  <div class="page-header">
+    <button class="back-btn" onclick="goTo('home')">← Back</button>
+    <div>
+      <div class="page-title">Full System Scan</div>
+      <div class="page-sub" id="scanPageSub">Ready to scan</div>
+    </div>
+  </div>
+
+  <div class="page-scroll">
+
+    <!-- Defender Banner -->
+    <div class="defender-banner" id="defender-banner">
+      <span id="defender-banner-icon">🛡️</span>
+      <div>
+        <div id="defender-banner-text"></div>
+        <div id="defender-banner-sub" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Phase Steps -->
+    <div class="scan-phases-row">
+      <div class="scan-phase" data-phase="defender">
+        <div class="scan-phase-icon">🛡️</div>
+        <div class="scan-phase-label">Defender</div>
+      </div>
+      <div class="scan-phase" data-phase="processes">
+        <div class="scan-phase-icon">⚙️</div>
+        <div class="scan-phase-label">Processes</div>
+      </div>
+      <div class="scan-phase" data-phase="registry">
+        <div class="scan-phase-icon">🔑</div>
+        <div class="scan-phase-label">Registry</div>
+      </div>
+      <div class="scan-phase" data-phase="files">
+        <div class="scan-phase-icon">📁</div>
+        <div class="scan-phase-label">Files</div>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="scan-progress-wrap">
+      <div class="scan-progress-track">
+        <div class="scan-progress-fill" id="scan-progress-fill"></div>
+      </div>
+      <div class="scan-progress-info">
+        <span id="scan-progress-label">Ready to scan.</span>
+        <span id="scan-progress-count"></span>
+      </div>
+    </div>
+
+    <!-- Stat Boxes -->
+    <div class="scan-stats-row">
+      <div class="scan-stat-box" id="stat-box-threats">
+        <div class="scan-stat-num" id="scan-stat-threats">0</div>
+        <div class="scan-stat-lbl">Threats</div>
+      </div>
+      <div class="scan-stat-box" id="stat-box-proc">
+        <div class="scan-stat-num" id="scan-stat-proc">0</div>
+        <div class="scan-stat-lbl">Processes</div>
+      </div>
+      <div class="scan-stat-box">
+        <div class="scan-stat-num" id="scan-stat-reg">0</div>
+        <div class="scan-stat-lbl">Registry</div>
+      </div>
+      <div class="scan-stat-box">
+        <div class="scan-stat-num" id="scan-stat-files">0</div>
+        <div class="scan-stat-lbl">Files</div>
+      </div>
+    </div>
+
+    <!-- Idle State -->
+    <div class="scan-idle-state" id="scan-idle-state">
+      <div class="scan-shield-icon">🛡️</div>
+      <div class="scan-idle-title">Ready to Scan</div>
+      <div class="scan-idle-desc">
+        Checks Windows Defender, running processes,
+        registry startup keys, and suspicious files.
+      </div>
+    </div>
+
+    <!-- Clean State -->
+    <div class="scan-clean-state" id="scan-clean-state" style="display:none;">
+      <div class="scan-clean-icon">✅</div>
+      <div class="scan-clean-title">All Clear!</div>
+      <div class="scan-clean-desc">No threats found on your system.</div>
+    </div>
+
+    <!-- Results Area -->
+    <div id="scan-results-area"></div>
+
+    <!-- Buttons -->
+    <div class="scan-btn-row">
+      <button class="btn-primary" id="btn-scan-start">
+        <span>🛡️ Start Full Scan</span>
+      </button>
+      <button class="btn-secondary" id="btn-scan-cancel" style="display:none;">
+        Cancel Scan
+      </button>
+    </div>
+
+  </div>
+</div>
+
+      <!-- ══════════════ DRIVER DETAIL MODAL ══════════════ -->
+      <div class="modal-overlay" id="driverModal" onclick="closeModal(event)">
+        <div class="modal">
+          <div class="modal-header">
+            <div class="modal-icon" id="modalIcon">🔧</div>
+            <div>
+              <div class="modal-title" id="modalTitle">Driver Name</div>
+              <div class="modal-sub"  id="modalSub">Category</div>
+            </div>
+            <button class="modal-close" onclick="closeDriverModal()">✕</button>
+          </div>
+
+          <div class="modal-body" id="modalBody">
+            <!-- filled dynamically -->
+          </div>
+
+          <div class="modal-footer">
+            <button class="modal-btn secondary" onclick="closeDriverModal()">Close</button>
+            <button class="modal-btn primary" id="modalOpenLink" onclick="openUpdateLink()" style="display:none;">
+              ↗ Open Download Page
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end glass-panel -->
+  </div><!-- end root -->
+
+  <script>
+  // ─── State ────────────────────────────────────────────────
+  let _cachedDrivers   = null;
+  let _driversLoaded   = false;
+  let _currentUpdateUrl = null;
+
+  // ─── Page Navigation ──────────────────────────────────────
+  function goTo(page) {
+  var target = document.getElementById('page-' + page);
+  if (!target) {
+    console.warn('Page not found: page-' + page);
+    return;
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  target.classList.add('active');
+  if (page === 'drivers') loadDrivers();
+  if (page === 'threats') loadThreatsPage();
+if (page === 'scans')   loadScansPage();
+}
+
+  // ─── Toast ────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3500);
+  }
+
+  // ─── HTML escape ──────────────────────────────────────────
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ─── Build a driver list row ──────────────────────────────
+  function buildDriverRow(d, idx) {
+    const isOld       = d.status === 'needs-update';
+    const statusClass = isOld ? 'needs-update' : 'updated';
+    const statusLabel = isOld ? '⚠ Check Update' : '✔ Latest';
+    const rowClass    = isOld ? 'driver-row needs-update-row' : 'driver-row';
+    return `
+      <div class="${rowClass}" onclick="openDriverModal(${idx})" style="animation-delay:${idx * 0.04}s">
+        <div class="driver-icon">${d.icon}</div>
+        <div class="driver-info">
+          <div class="driver-name ${isOld ? 'needs-update' : ''}">${esc(d.name)}</div>
+          <div class="driver-version">v${esc(d.version)}</div>
+          <div class="driver-meta">Updated: ${esc(d.date)}${d.manufacturer ? ' · ' + esc(d.manufacturer) : ''}</div>
+        </div>
+        <span class="driver-status ${statusClass}">${statusLabel}</span>
+      </div>`;
+  }
+
+  // ─── Load Drivers ─────────────────────────────────────────
+  async function loadDrivers() {
+    if (_driversLoaded) return;
+
+    const elLoading = document.getElementById('driversLoading');
+    const elError   = document.getElementById('driversError');
+    const elContent = document.getElementById('driversContent');
+    const elSub     = document.getElementById('driverPageSub');
+
+    elLoading.style.display  = 'flex';
+    elError.style.display    = 'none';
+    elContent.style.display  = 'none';
+
+    try {
+      const drivers = _cachedDrivers || await window.shieldOS.getDrivers();
+
+      if (!drivers || drivers.length === 0) {
+        elLoading.style.display = 'none';
+        elError.style.display   = 'block';
+        document.getElementById('driversErrorMsg').textContent =
+          'No driver data returned. Ensure you are running on Windows.';
+        elSub.textContent = 'Unable to read drivers';
+        return;
+      }
+
+      _cachedDrivers = drivers;
+
+      const needsUpdate = drivers.filter(d => d.status === 'needs-update');
+      const upToDate    = drivers.filter(d => d.status === 'up-to-date');
+      const nuCount     = needsUpdate.length;
+
+      // Needs-update section
+      const nuSection = document.getElementById('needsUpdateSection');
+      if (needsUpdate.length > 0) {
+        document.getElementById('needsUpdateLabel').textContent =
+          `Needs attention (${nuCount} driver${nuCount > 1 ? 's' : ''})`;
+        document.getElementById('needsUpdateList').innerHTML =
+          needsUpdate.map((d, i) => buildDriverRow(d, i)).join('');
+        nuSection.style.display = 'block';
+      }
+
+      // Up-to-date section
+      const utdSection = document.getElementById('upToDateSection');
+      if (upToDate.length > 0) {
+        document.getElementById('upToDateList').innerHTML =
+          upToDate.map((d, i) => buildDriverRow(d, needsUpdate.length + i)).join('');
+        utdSection.style.display = 'block';
+      }
+
+      // Update subtitles / home card
+      elSub.textContent =
+        `${nuCount > 0 ? nuCount + ' need attention · ' : ''}${upToDate.length} up to date · ${drivers.length} total`;
+      document.getElementById('homeDriverCount').textContent = drivers.length;
+      document.getElementById('homeDriverSub').textContent   =
+        nuCount > 0 ? `${nuCount} may need attention` : 'All up to date';
+      if (nuCount === 0)
+        document.getElementById('driverPillDot').className = 'pill-dot green';
+
+      elLoading.style.display = 'none';
+      elContent.style.display = 'block';
+      _driversLoaded = true;
+
+    } catch (err) {
+      elLoading.style.display = 'none';
+      elError.style.display   = 'block';
+      document.getElementById('driversErrorMsg').textContent =
+        'Failed to load drivers: ' + (err.message || err);
+      elSub.textContent = 'Error loading drivers';
+    }
+  }
+
+window.addEventListener('DOMContentLoaded', async function() {
+  if (!window.shieldOS) return;
+
+  var loaderSub  = document.getElementById('loaderSub');
+  var loaderBar  = document.getElementById('loaderBarFill');
+  var appLoader  = document.getElementById('appLoader');
+
+  function setLoader(msg, pct) {
+    if (loaderSub) loaderSub.textContent  = msg;
+    if (loaderBar) loaderBar.style.width  = pct + '%';
+  }
+
+  function hideLoader() {
+    if (appLoader) {
+      appLoader.classList.add('fade-out');
+      setTimeout(function() {
+        appLoader.style.display = 'none';
+      }, 500);
+    }
+  }
+
+  // ── Step 1: Load scan history ──────────────────────────
+  setLoader('Loading scan history...', 20);
+  try {
+    var history = await window.shieldOS.loadScanHistory();
+    if (history && history.length > 0) {
+      var latest = history[0];
+
+      // Restore threats so threats page works on startup
+      window._lastScanResult = {
+        threats:     latest.threats     || [],
+        threatCount: latest.threatCount || 0,
+        scanned:     latest.scanned     || 0,
+        duration:    latest.duration    || '—',
+        breakdown:   latest.breakdown   || {},
+        clean:       latest.clean,
+        date:        latest.date,
+      };
+
+      function timeAgo(dateStr) {
+        var then = new Date(dateStr);
+        var now  = new Date();
+        var diff = Math.floor((now - then) / 1000);
+        if (diff < 60)    return 'Just now';
+        if (diff < 3600)  return Math.floor(diff / 60) + 'm ago';
+        if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
+        return Math.floor(diff / 86400) + 'd ago';
+      }
+
+      var scanValue  = document.getElementById('homeScanValue');
+      var scanSub    = document.getElementById('homeScanSub');
+      var threatVal  = document.getElementById('homeThreatValue');
+      var threatSub  = document.getElementById('homeThreatSub');
+      var statusLbl  = document.getElementById('statusLabel');
+      var statusTxt  = document.getElementById('statusText');
+      var statusEmj  = document.getElementById('statusEmoji');
+
+      if (scanValue)  scanValue.textContent  = timeAgo(latest.date);
+      if (scanSub)    scanSub.textContent    = (latest.scanned || 0).toLocaleString() + ' files checked';
+      if (threatVal)  threatVal.textContent  = latest.threatCount || 0;
+      if (threatSub)  threatSub.textContent  = (latest.threatCount || 0) > 0
+        ? (latest.threatCount + ' need attention') : 'All clear';
+      if (statusLbl) {
+        var tText = (latest.threatCount || 0) > 0
+          ? ('Warning: ' + latest.threatCount + ' threat' + (latest.threatCount > 1 ? 's' : '') + ' found')
+          : 'Your system is secure';
+        statusLbl.textContent = tText + ' · Last scan: ' + timeAgo(latest.date);
+      }
+      if (statusTxt) statusTxt.textContent  = (latest.threatCount || 0) > 0 ? 'At Risk'  : 'Protected';
+      if (statusEmj) statusEmj.textContent  = (latest.threatCount || 0) > 0 ? '⚠️' : '🛡️';
+    }
+  } catch(e) {}
+
+  // ── Step 2: Load drivers ───────────────────────────────
+  setLoader('Scanning drivers...', 55);
+  try {
+    var drivers = await window.shieldOS.getDrivers();
+    if (drivers && drivers.length) {
+      _cachedDrivers = drivers;
+      var nu = drivers.filter(function(d) { return d.status === 'needs-update'; }).length;
+      document.getElementById('homeDriverCount').textContent = drivers.length;
+      document.getElementById('homeDriverSub').textContent   =
+        nu > 0 ? (nu + ' may need attention') : 'All up to date';
+      if (nu === 0)
+        document.getElementById('driverPillDot').className = 'pill-dot green';
+    }
+  } catch(e) {}
+
+  // ── Step 3: Done ───────────────────────────────────────
+  setLoader('Ready.', 100);
+  setTimeout(function() {
+    hideLoader();
+  }, 400);
+});
+  // ─── Driver Detail Modal ──────────────────────────────────
+  function openDriverModal(idx) {
+    const d = _cachedDrivers[idx];
+    if (!d) return;
+    _currentUpdateUrl = null;
+
+    const isOld = d.status === 'needs-update';
+    document.getElementById('modalIcon').textContent   = d.icon;
+    document.getElementById('modalIcon').className     = 'modal-icon' + (isOld ? ' needs-update' : '');
+    document.getElementById('modalTitle').textContent  = d.name;
+    document.getElementById('modalSub').textContent    = d.category + (d.manufacturer ? ' · ' + d.manufacturer : '');
+    document.getElementById('modalOpenLink').style.display = 'none';
+
+    // Info grid
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <div class="modal-section">
+        <div class="modal-section-title">Driver Details</div>
+        <div class="modal-info-grid">
+          <div class="modal-info-item">
+            <div class="modal-info-label">Current Version</div>
+            <div class="modal-info-value">${esc(d.version)}</div>
+          </div>
+          <div class="modal-info-item">
+            <div class="modal-info-label">Driver Date</div>
+            <div class="modal-info-value">${esc(d.date)}</div>
+          </div>
+          <div class="modal-info-item">
+            <div class="modal-info-label">Category</div>
+            <div class="modal-info-value">${esc(d.category || '—')}</div>
+          </div>
+          <div class="modal-info-item">
+            <div class="modal-info-label">Manufacturer</div>
+            <div class="modal-info-value">${esc(d.manufacturer || '—')}</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Latest Update</div>
+        <div id="updateSearchArea">
+          <div class="modal-search-status">
+            <div class="mini-spin"></div>
+            Searching for the latest stable driver online...
+          </div>
+        </div>
+      </div>`;
+
+    // Show modal
+    document.getElementById('driverModal').classList.add('open');
+
+    // Trigger AI-powered search
+    searchDriverUpdate(d);
+  }
+
+  function closeDriverModal() {
+    document.getElementById('driverModal').classList.remove('open');
+    _currentUpdateUrl = null;
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('driverModal')) closeDriverModal();
+  }
+
+  function openUpdateLink() {
+    if (_currentUpdateUrl) {
+      // Open in system browser via shell — in Electron we use shell.openExternal
+      // Exposed via preload if available, otherwise fall back
+      if (window.shieldOS && window.shieldOS.openExternal) {
+        window.shieldOS.openExternal(_currentUpdateUrl);
+      } else {
+        // Fallback: try opening via a hidden anchor
+        const a = document.createElement('a');
+        a.href = _currentUpdateUrl;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.click();
+      }
+    }
+  }
+
+  // ─── AI-powered driver update search ─────────────────────
+  async function searchDriverUpdate(d) {
+    const area = document.getElementById('updateSearchArea');
+    if (!area) return;
+
+    const prompt = `You are a driver update assistant. The user has this Windows driver installed:
+- Device: ${d.name}
+- Manufacturer: ${d.manufacturer || 'Unknown'}
+- Current version: ${d.version}
+- Driver date: ${d.date}
+- Category: ${d.category}
+
+Search the web and find the MOST RECENT, STABLE official driver update for this device.
+Prioritize:
+1. Official manufacturer websites (nvidia.com, amd.com, intel.com, realtek.com, etc.)
+2. Windows Update / Microsoft Update Catalog
+3. OEM support pages
+
+Return a JSON object ONLY (no markdown, no explanation) with this exact structure:
+{
+  "found": true,
+  "results": [
+    {
+      "title": "Short descriptive title",
+      "version": "version number if known, else null",
+      "releaseDate": "date if known, else null",
+      "url": "direct URL to download page",
+      "source": "Official / Microsoft / OEM",
+      "notes": "one brief sentence about what this update includes"
+    }
+  ],
+  "recommendation": "one sentence summarizing the best action to take"
+}
+If no update is found or the driver is already current, set "found": false and explain in "recommendation".`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await response.json();
+
+      // Extract text content (Claude may return text after tool use)
+      let textContent = '';
+      if (data.content) {
+        for (const block of data.content) {
+          if (block.type === 'text') textContent += block.text;
+        }
+      }
+
+      // Parse JSON from response
+      let parsed = null;
+      try {
+        const jsonMatch = textContent.match(/\{[\s\S]*\}/);
+        if (jsonMatch) parsed = JSON.parse(jsonMatch[0]);
+      } catch { /* ignore */ }
+
+      if (!area) return;
+
+      if (!parsed) {
+        area.innerHTML = renderUpdateError('Could not parse search results. Try again later.');
+        return;
+      }
+
+      if (!parsed.found || !parsed.results || parsed.results.length === 0) {
+        area.innerHTML = `
+          <div class="update-result" style="cursor:default;">
+            <div class="update-result-title" style="color:#3dffd2;">✔ Driver appears up to date</div>
+            <div class="update-result-meta">${esc(parsed.recommendation || 'No newer version found.')}</div>
+          </div>`;
+        return;
+      }
+
+      // Render results
+      let html = '';
+      if (parsed.recommendation) {
+        html += `<div style="font-size:11px;color:rgba(200,195,255,0.65);margin-bottom:10px;line-height:1.5;">${esc(parsed.recommendation)}</div>`;
+      }
+
+      parsed.results.forEach((r, i) => {
+        const isOfficial = (r.source || '').toLowerCase().includes('official') ||
+                           (r.source || '').toLowerCase().includes('manufacturer');
+        const badgeClass = isOfficial ? 'official' : 'community';
+        const badgeLabel = r.source || 'Source';
+
+        html += `<div class="update-result" onclick="selectUpdateResult('${esc(r.url)}', this)">
+          <div class="update-result-title">${esc(r.title)}</div>
+          <div class="update-result-meta">
+            ${r.version ? 'Version: ' + esc(r.version) + (r.releaseDate ? '  ·  ' : '') : ''}
+            ${r.releaseDate ? 'Released: ' + esc(r.releaseDate) : ''}
+          </div>
+          ${r.notes ? `<div class="update-result-meta" style="margin-top:3px;">${esc(r.notes)}</div>` : ''}
+          <div class="update-result-link">${esc(r.url)}</div>
+          <span class="update-result-badge ${badgeClass}">${esc(badgeLabel)}</span>
+        </div>`;
+      });
+
+      area.innerHTML = html;
+
+      // Auto-select first result
+      if (parsed.results[0] && parsed.results[0].url) {
+        _currentUpdateUrl = parsed.results[0].url;
+        const firstEl = area.querySelector('.update-result');
+        if (firstEl) firstEl.style.borderColor = 'rgba(61,255,210,0.4)';
+        document.getElementById('modalOpenLink').style.display = 'block';
+      }
+
+    } catch (err) {
+      if (area) area.innerHTML = renderUpdateError('Search failed: ' + (err.message || err));
+    }
+  }
+
+  function selectUpdateResult(url, el) {
+    _currentUpdateUrl = url;
+    document.querySelectorAll('.update-result').forEach(r => r.style.borderColor = '');
+    el.style.borderColor = 'rgba(61,255,210,0.5)';
+    el.style.background  = 'rgba(61,255,210,0.1)';
+    document.getElementById('modalOpenLink').style.display = 'block';
+  }
+
+  function renderUpdateError(msg) {
+    return `<div class="update-result" style="cursor:default;">
+      <div class="update-result-title" style="color:#ff8080;">⚠ Search unavailable</div>
+      <div class="update-result-meta">${esc(msg)}</div>
+    </div>`;
+  }
+
+  // ─── Scan ─────────────────────────────────────────────────
+  function runScan() {
+    const btn         = document.getElementById('scanBtn');
+    const ring        = document.getElementById('statusRing');
+    const emoji       = document.getElementById('statusEmoji');
+    const statusText  = document.getElementById('statusText');
+    const progress    = document.getElementById('scanProgress');
+    const progressBar = document.getElementById('scanProgressBar');
+
+    btn.disabled = true;
+    ring.parentElement.classList.add('scanning');
+    emoji.textContent      = '🔍';
+    statusText.textContent = 'Scanning...';
+    progress.classList.add('active');
+    showToast('Full scan started — scanning files...');
+
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct += Math.floor(Math.random() * 12) + 4;
+      if (pct >= 100) {
+        pct = 100;
+        clearInterval(iv);
+        ring.parentElement.classList.remove('scanning');
+        emoji.textContent      = '🛡️';
+        statusText.textContent = 'Protected';
+        progress.classList.remove('active');
+        progressBar.style.width = '0%';
+        btn.querySelector('span').textContent = 'Run Scan';
+        btn.disabled = false;
+        showToast('Scan complete — no threats found!');
+        document.getElementById('statusLabel').textContent =
+          'Your system is secure · Last scan: just now';
+      } else {
+        btn.querySelector('span').textContent = 'Scanning… ' + pct + '%';
+        progressBar.style.width = pct + '%';
+      }
+    }, 280);
+  }
+
+  // ─── Particle Canvas ──────────────────────────────────────
+  const canvas = document.getElementById('particles');
+  const ctx    = canvas.getContext('2d');
+  let particles = [];
+
+  function resizeCanvas() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  function createParticle() {
+    return {
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      size: Math.random() * 2 + 0.5,
+      speedX: (Math.random() - 0.5) * 0.4, speedY: (Math.random() - 0.5) * 0.4,
+      opacity: Math.random() * 0.4 + 0.1
+    };
+  }
+  function initParticles() {
+    resizeCanvas();
+    particles = Array.from({ length: 60 }, createParticle);
+  }
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.speedX; p.y += p.speedY;
+      if (p.x < 0 || p.x > canvas.width)  p.speedX *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(61,255,210,${p.opacity})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(animateParticles);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  initParticles();
+  animateParticles();
+
+// ─── Threats Page ─────────────────────────────────────────
+function loadThreatsPage() {
+  var scroll = document.getElementById('threatsPageScroll');
+  var sub    = document.getElementById('threatsPageSub');
+  if (!scroll) return;
+
+  var result = window._lastScanResult;
+
+  // No scan has been run yet — show static placeholder
+  if (!result) {
+    sub.textContent = 'Run a scan to see real threat data';
+    scroll.innerHTML =
+      '<div class="section-label">No scan data yet</div>' +
+      '<div class="threat-row">' +
+        '<div class="threat-top"><span class="threat-name" style="color:#3dffd2;">Run a Full Scan first</span></div>' +
+        '<div class="threat-detail">Go back home and click Run Scan to get real threat data from your system.</div>' +
+      '</div>';
+    return;
+  }
+
+  var threats = result.threats || [];
+  sub.textContent = threats.length > 0
+    ? (threats.length + ' threat' + (threats.length > 1 ? 's' : '') + ' found · ' + result.duration)
+    : 'No threats found · ' + (result.scanned || 0).toLocaleString() + ' files scanned';
+
+  if (threats.length === 0) {
+    scroll.innerHTML =
+      '<div class="section-label">Scan complete</div>' +
+      '<div class="threat-row">' +
+        '<div class="threat-top"><span class="threat-name" style="color:#3dffd2;">✔ System is clean</span></div>' +
+        '<div class="threat-detail">No threats found. ' + (result.scanned || 0).toLocaleString() + ' files scanned in ' + result.duration + '.</div>' +
+      '</div>';
+    return;
+  }
+
+  // Group by source
+  var groups = {};
+  for (var i = 0; i < threats.length; i++) {
+    var t = threats[i];
+    if (!groups[t.source]) groups[t.source] = [];
+    groups[t.source].push(t);
+  }
+
+  var sourceLabels = {
+    'Windows Defender': '🛡️ Windows Defender',
+    'Process Scanner':  '⚙️ Suspicious Processes',
+    'Registry Scanner': '🔑 Registry Persistence',
+    'File Scanner':     '📁 File Threats',
+  };
+
+  var html = '';
+  var sources = Object.keys(groups);
+  for (var s = 0; s < sources.length; s++) {
+    var source = sources[s];
+    var items  = groups[source];
+    var label  = sourceLabels[source] || source;
+
+    html += '<div class="section-label">' + label + '</div>';
+
+    for (var j = 0; j < items.length; j++) {
+      var item = items[j];
+      var idx  = threats.indexOf(item);
+      var sevColor = {
+        'Critical': '#ff5555',
+        'High':     '#ff8c42',
+        'Medium':   '#ffc255',
+        'Low':      '#5b8cff'
+      }[item.severity] || '#ffc255';
+
+      html += '<div class="threat-row" onclick="openThreatModal(' + idx + ')" style="cursor:pointer;">';
+      html += '  <div class="threat-top">';
+      html += '    <span class="threat-name">' + esc(item.name) + '</span>';
+      html += '    <span class="threat-badge" style="background:rgba(255,255,255,0.08);color:' + sevColor + ';border:1px solid ' + sevColor + '33;">' + esc(item.severity || 'Medium') + '</span>';
+      html += '  </div>';
+      html += '  <div class="threat-detail">' + esc(item.detail || '') + '</div>';
+      if (item.path) html += '<div class="threat-path">' + esc(item.path) + '</div>';
+      html += '  <div class="threat-meta">';
+      html += '    <span>🕐 ' + esc(item.date || '') + '</span>';
+      html += '    <span>📌 ' + esc(item.source) + '</span>';
+      html += '    <span>Status: ' + esc(item.status || 'detected') + '</span>';
+      html += '  </div>';
+      html += '  <div style="font-size:10px;color:rgba(61,255,210,0.5);margin-top:4px;">↗ Click for details</div>';
+      html += '</div>';
+    }
+  }
+
+  scroll.innerHTML = html;
+}
+
+function openThreatModal(idx) {
+  var result = window._lastScanResult;
+  if (!result || !result.threats) return;
+  var t = result.threats[idx];
+  if (!t) return;
+
+  var sevIcons = { Critical: '🔴', High: '🟠', Medium: '🟡', Low: '🔵' };
+  var icon = sevIcons[t.severity] || '⚠️';
+
+  document.getElementById('threatModalIcon').textContent  = icon;
+  document.getElementById('threatModalTitle').textContent = t.name;
+  document.getElementById('threatModalSub').textContent   = t.source + ' · ' + (t.severity || 'Medium');
+
+  var body = document.getElementById('threatModalBody');
+  body.innerHTML =
+    '<div class="modal-section">' +
+      '<div class="modal-section-title">Threat Details</div>' +
+      '<div class="modal-info-grid">' +
+        '<div class="modal-info-item"><div class="modal-info-label">Threat Name</div><div class="modal-info-value">'  + esc(t.name)              + '</div></div>' +
+        '<div class="modal-info-item"><div class="modal-info-label">Severity</div><div class="modal-info-value">'     + esc(t.severity || '—')   + '</div></div>' +
+        '<div class="modal-info-item"><div class="modal-info-label">Source</div><div class="modal-info-value">'       + esc(t.source || '—')     + '</div></div>' +
+        '<div class="modal-info-item"><div class="modal-info-label">Status</div><div class="modal-info-value">'       + esc(t.status || '—')     + '</div></div>' +
+        '<div class="modal-info-item"><div class="modal-info-label">Detected</div><div class="modal-info-value">'     + esc(t.date || '—')       + '</div></div>' +
+        (t.process ? '<div class="modal-info-item"><div class="modal-info-label">Process</div><div class="modal-info-value">' + esc(t.process) + '</div></div>' : '') +
+      '</div>' +
+    '</div>' +
+    (t.detail ?
+      '<div class="modal-section">' +
+        '<div class="modal-section-title">Description</div>' +
+        '<div style="font-size:12px;color:rgba(200,195,255,0.75);line-height:1.6;">' + esc(t.detail) + '</div>' +
+      '</div>' : '') +
+    (t.path ?
+      '<div class="modal-section">' +
+        '<div class="modal-section-title">Location</div>' +
+        '<div style="font-size:11px;font-family:monospace;background:rgba(0,0,0,0.25);padding:8px 10px;border-radius:6px;color:rgba(200,195,255,0.6);word-break:break-all;">' + esc(t.path) + '</div>' +
+      '</div>' : '');
+
+  document.getElementById('threatModal').classList.add('open');
+}
+
+function closeThreatModal(e) {
+  if (!e || e.target === document.getElementById('threatModal')) {
+    document.getElementById('threatModal').classList.remove('open');
+  }
+}
+
+// ─── Scan History Page ────────────────────────────────────
+async function loadScansPage() {
+  var scroll  = document.getElementById('scansPageScroll');
+  var sub     = document.getElementById('scansPageSub');
+  var loading = document.getElementById('scansLoading');
+
+  if (!scroll) return;
+
+  if (loading) loading.style.display = 'flex';
+
+  var history = [];
+  try {
+    history = await window.shieldOS.loadScanHistory();
+  } catch (e) {
+    history = [];
+  }
+
+  if (loading) loading.style.display = 'none';
+
+  sub.textContent = history.length + ' scan' + (history.length !== 1 ? 's' : '') + ' on record';
+
+  if (!history || history.length === 0) {
+    scroll.innerHTML =
+      '<div class="section-label">No scans yet</div>' +
+      '<div class="scan-row">' +
+        '<div class="scan-top"><span class="scan-date" style="color:#3dffd2;">No scan history found</span></div>' +
+        '<div class="scan-stats"><div class="scan-stat">Run your first scan from the home page.</div></div>' +
+      '</div>';
+    return;
+  }
+
+  var html = '';
+
+  // Latest scan
+  var latest = history[0];
+  html += '<div class="section-label">Latest scan</div>';
+  html += buildScanRow(latest, true);
+
+  // Previous scans
+  if (history.length > 1) {
+    html += '<div class="section-label">Previous scans</div>';
+    for (var i = 1; i < history.length; i++) {
+      html += buildScanRow(history[i], false);
+    }
+  }
+
+  scroll.innerHTML = html;
+}
+
+function buildScanRow(entry, isLatest) {
+  var resultClass = entry.clean ? 'clean' : 'threats';
+  var resultText  = entry.clean ? '✔ Clean' : (entry.threatCount + ' Threat' + (entry.threatCount > 1 ? 's' : ''));
+  var html = '<div class="scan-row' + (isLatest ? ' latest' : '') + '">';
+  html += '  <div class="scan-top">';
+  html += '    <span class="scan-date">' + esc(entry.date) + '</span>';
+  html += '    <span class="scan-result ' + resultClass + '">' + resultText + '</span>';
+  html += '  </div>';
+  html += '  <div class="scan-stats">';
+  html += '    <div class="scan-stat">Files scanned <span>' + (entry.scanned || 0).toLocaleString() + '</span></div>';
+  html += '    <div class="scan-stat">Threats found <span>' + (entry.threatCount || 0) + '</span></div>';
+  html += '    <div class="scan-stat">Duration <span>'      + esc(entry.duration || '—') + '</span></div>';
+  html += '    <div class="scan-stat">Type <span>'          + esc(entry.type || 'Full Scan') + '</span></div>';
+  html += '  </div>';
+  if (isLatest) html += '<div class="latest-tag">★ Most recent scan</div>';
+  html += '</div>';
+  return html;
+}
+
+  </script>
+<script src="js/scan.js"></script>
+</body>
+</html>
